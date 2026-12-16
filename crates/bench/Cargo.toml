@@ -17,7 +17,6 @@ name = "praxis-bench"
 path = "src/main.rs"
 
 [dependencies]
-chrono = { workspace = true }
 clap = { workspace = true }
 plotters = { workspace = true }
 serde = { workspace = true }

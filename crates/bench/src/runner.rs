@@ -196,12 +196,7 @@ impl Runner {
             runs: Vec::with_capacity(usize::try_from(self.scenario.runs).unwrap_or(usize::MAX)),
             median: None,
         };
-        for i in 0..self.scenario.runs {
-            #[expect(
-                clippy::arithmetic_side_effects,
-                reason = "run index + 1 cannot overflow for realistic run counts"
-            )]
-            let run_number = i + 1;
+        for run_number in 1..=self.scenario.runs {
             info!(run = run_number, total = self.scenario.runs, "measurement run");
             let json = self.run_load(proxy, self.scenario.duration).await?;
             let result = self.parse_result(&json, proxy.name())?;

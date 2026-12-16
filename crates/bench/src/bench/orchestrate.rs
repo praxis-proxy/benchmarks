@@ -24,7 +24,7 @@ pub(crate) async fn run_benchmarks(args: Args) {
     }
 
     let bench_report = build_report(all_results, &proxy_names, &scenarios, args.threshold);
-    let output_path = resolve_output_path(args.output);
+    let output_path = resolve_output_path(args.output, &bench_report.timestamp);
     report::write_report(&bench_report, &output_path, &args.format);
     println!("Report written to {output_path}");
 }
@@ -79,7 +79,7 @@ fn build_report(
     let comparisons = compare::compute_comparisons(&results, proxy_names, threshold);
     let settings = praxis_proxy_benchmarks::scenario::settings_map(scenarios);
     BenchmarkReport {
-        timestamp: chrono::Utc::now().to_rfc3339(),
+        timestamp: praxis_proxy_benchmarks::report::utc_timestamp(),
         commit: praxis_proxy_benchmarks::net::detect_commit(),
         proxies: proxy_names.to_vec(),
         settings,
@@ -90,9 +90,14 @@ fn build_report(
 
 /// Resolve the output file path, generating a timestamped
 /// default if none was provided.
-fn resolve_output_path(explicit: Option<String>) -> String {
+fn resolve_output_path(explicit: Option<String>, timestamp: &str) -> String {
     explicit.unwrap_or_else(|| {
-        let ts = chrono::Utc::now().format("%Y%m%d-%H%M%S");
+        let ts = timestamp
+            .chars()
+            .take_while(|ch| !matches!(ch, '.' | '+'))
+            .filter(|ch| !matches!(ch, '-' | ':'))
+            .map(|ch| if ch == 'T' { '-' } else { ch })
+            .collect::<String>();
         let dir = "target/criterion";
         std::fs::create_dir_all(dir).ok();
         format!("{dir}/benchmark-results-{ts}.yaml")
@@ -110,6 +115,16 @@ mod tests {
     use super::*;
 
     #[test]
+    fn build_report_uses_utc() {
+        let report = build_report(Vec::new(), &[], &[], 0.05);
+        assert!(
+            report.timestamp.ends_with("+00:00"),
+            "report timestamp should include the UTC offset, got {}",
+            report.timestamp
+        );
+    }
+
+    #[test]
     fn resolve_praxis_image_returns_the_configured_image() {
         let args = Args::parse_from(["praxis-bench", "--image", "ghcr.io/example/praxis:testtag"]);
         assert_eq!(
@@ -122,7 +137,7 @@ mod tests {
     #[test]
     fn resolve_output_path_honours_explicit_value() {
         assert_eq!(
-            resolve_output_path(Some("results/out.yaml".to_owned())),
+            resolve_output_path(Some("results/out.yaml".to_owned()), "2026-01-01T00:00:00+00:00"),
             "results/out.yaml",
             "an explicit output path must be used verbatim"
         );
@@ -130,10 +145,12 @@ mod tests {
 
     #[test]
     fn resolve_output_path_generates_default_when_absent() {
-        let path = resolve_output_path(None);
-        assert!(
-            path.ends_with(".yaml") && path.contains("benchmark-results-"),
-            "a generated path should be a timestamped yaml file, got {path}"
-        );
+        for timestamp in ["2026-01-02T03:04:05+00:00", "2026-01-02T03:04:05.123456789+00:00"] {
+            assert_eq!(
+                resolve_output_path(None, timestamp),
+                "target/criterion/benchmark-results-20260102-030405.yaml",
+                "the default filename should use the report's UTC date and whole seconds"
+            );
+        }
     }
 }

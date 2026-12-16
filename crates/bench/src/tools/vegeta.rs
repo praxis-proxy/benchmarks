@@ -278,7 +278,7 @@ pub fn parse(
 
     Ok(BenchmarkResult {
         commit: commit.into(),
-        timestamp: chrono::Utc::now().to_rfc3339(),
+        timestamp: crate::report::utc_timestamp(),
         scenario: scenario.into(),
         proxy: proxy.into(),
         tool: "vegeta".into(),
@@ -443,6 +443,7 @@ mod tests {
         assert_eq!(result.proxy, "praxis", "proxy mismatch");
         assert_eq!(result.commit, "abc123", "commit mismatch");
         assert_eq!(result.tool, "vegeta", "tool mismatch");
+        assert!(result.timestamp.ends_with("+00:00"), "expected a UTC timestamp");
 
         assert!(
             (result.latency.min - 0.0005).abs() < 1e-9,
