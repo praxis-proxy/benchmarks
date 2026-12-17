@@ -16,7 +16,7 @@
 
 services:
   backend:
-    image: fortio/fortio:latest
+    image: fortio/fortio:1.77.0
     command: server
     deploy:
       resources:
