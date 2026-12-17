@@ -41,9 +41,14 @@ create_cluster() {
 # ---------------------------------------------------------------------------
 
 install_gateway_api() {
+    local manifest="https://github.com/kubernetes-sigs/gateway-api/releases/download/${GWAPI_VERSION}/standard-install.yaml"
+
+    # Check the whole bundle for ownership conflicts before updating any CRDs.
+    echo "==> Checking Gateway API CRDs ${GWAPI_VERSION}..."
+    ${KUBECTL} apply --server-side --dry-run=server -f "${manifest}" >/dev/null
+
     echo "==> Installing Gateway API CRDs ${GWAPI_VERSION}..."
-    ${KUBECTL} apply --server-side -f \
-        "https://github.com/kubernetes-sigs/gateway-api/releases/download/${GWAPI_VERSION}/standard-install.yaml"
+    ${KUBECTL} apply --server-side -f "${manifest}"
 }
 
 # ---------------------------------------------------------------------------
