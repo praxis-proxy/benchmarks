@@ -27,10 +27,8 @@ name: Issue Triage
 # The praxis-bot GitHub App token needs these permissions for this to work:
 #   - Repository "Issues": read & write   (label, unassign, milestone, comment)
 #   - Organization "Members": read        (team membership lookups)
-#   - Organization/Repository "Projects": read & write (read board membership
-#                                          and remove the issue from boards)
-# Priority is read via the org-level Issue Fields API (GA July 2026), so the
-# app installation must be able to read issue field values.
+#   - Organization "Projects": read & write (list boards and remove items)
+# The Issues permission also covers reading priority field values.
 
 on:
   issues:
@@ -60,7 +58,9 @@ jobs:
         with:
           app-id: ${{ secrets.PRAXIS_BOT_APP_ID }}
           private-key: ${{ secrets.PRAXIS_BOT_APP_PRIVATE_KEY }}
-          owner: ${{ github.repository_owner }}
+          permission-members: read
+          permission-issues: write
+          permission-organization-projects: write
 
       - name: Flag new issues for triage
         if: github.event.action == 'opened' && !github.event.issue.milestone
