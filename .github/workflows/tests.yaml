@@ -44,6 +44,7 @@ jobs:
     env:
       # 0.10.1 uses Path::is_empty, which is unstable on Rust 1.96.
       CARGO_MACHETE_VERSION: "0.9.2"
+      NIGHTLY: nightly-2026-03-28
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -61,6 +62,8 @@ jobs:
       - name: Set up Rust (stable + nightly fmt)
         if: steps.ws.outputs.empty == 'false'
         uses: ./.github/actions/setup-rust-lint
+        with:
+          nightly-toolchain: ${{ env.NIGHTLY }}
 
       - name: Cache cargo-machete
         if: steps.ws.outputs.empty == 'false'
@@ -76,7 +79,7 @@ jobs:
 
       - name: Lint
         if: steps.ws.outputs.empty == 'false'
-        run: make lint NIGHTLY=nightly-2026-03-28
+        run: make lint
 
   # ----------------------------------------------------------------------------
   # Build + test
