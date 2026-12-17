@@ -126,9 +126,9 @@ jobs:
     permissions:
       contents: read
     env:
-      TYPOS_VERSION: v1.42.1
+      TYPOS_VERSION: v1.53.0
       TAPLO_VERSION: "0.10.0"
-      ACTIONLINT_VERSION: "1.7.10"
+      ACTIONLINT_VERSION: "1.7.12"
       LYCHEE_VERSION: v0.24.2
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -157,7 +157,7 @@ jobs:
         run: make lint-extra
 
       - name: Markdown lint
-        run: npx --yes markdownlint-cli2@0.23.2 "**/*.md" "#target"
+        run: npx --yes markdownlint-cli2@0.24.2 "**/*.md" "#target"
 
       - name: Link check
         run: lychee --no-progress README.md LICENSE docs/ .claude/CLAUDE.md
