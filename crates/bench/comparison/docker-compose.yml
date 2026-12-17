@@ -42,7 +42,7 @@ services:
       - backend
 
   envoy:
-    image: envoyproxy/envoy:v1.31-latest
+    image: envoyproxy/envoy:v1.40.2
     volumes:
       - ./configs/envoy.yaml:/etc/envoy/envoy.yaml:ro
     deploy:
