@@ -55,7 +55,6 @@ machine-enforced quality standards used across the organization.
 - **Everything else**: markdown, TOML, shell, spelling, and workflow files are
   linted too
 
-
 [![FOSSA Status](https://app.fossa.com/api/projects/git%2Bgithub.com%2Fpraxis-proxy%2Fbenchmarks.svg?type=large)](https://app.fossa.com/projects/git%2Bgithub.com%2Fpraxis-proxy%2Fbenchmarks?ref=badge_large)
 
 ## Development
