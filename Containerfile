@@ -4,7 +4,7 @@
 # Stage 1: Build
 # ------------------------------------------------------------------------------
 
-FROM rust:1.96-alpine AS builder
+FROM rust:1.96.1-alpine AS builder
 
 RUN apk add --no-cache musl-dev
 
@@ -28,7 +28,7 @@ RUN mkdir -p crates/bench/src \
 
 RUN --mount=type=cache,target=/usr/local/cargo/registry \
     --mount=type=cache,target=/src/target \
-    cargo build --release -p praxis-proxy-benchmarks
+    cargo build --locked --release -p praxis-proxy-benchmarks
 
 # ------------------------------------------------------------------------------
 # Cache Tricks
@@ -49,14 +49,14 @@ RUN find crates -name '*.rs' -exec touch {} +
 
 RUN --mount=type=cache,target=/usr/local/cargo/registry \
     --mount=type=cache,target=/src/target \
-    cargo build --release -p praxis-proxy-benchmarks \
+    cargo build --locked --release -p praxis-proxy-benchmarks \
     && cp target/release/praxis-bench /usr/local/bin/praxis-bench
 
 # ------------------------------------------------------------------------------
 # Stage 2: Runtime
 # ------------------------------------------------------------------------------
 
-FROM alpine:3.24
+FROM alpine:3.25.0
 
 LABEL org.opencontainers.image.source="https://github.com/praxis-proxy/benchmarks" \
     org.opencontainers.image.description="Generic Praxis proxy benchmark runner" \
@@ -64,7 +64,7 @@ LABEL org.opencontainers.image.source="https://github.com/praxis-proxy/benchmark
 
 # Pinned load generators and the target versions the harness shells out to.
 ARG VEGETA_VERSION=12.13.0
-ARG FORTIO_VERSION=1.75.1
+ARG FORTIO_VERSION=1.77.0
 
 # The runner orchestrates proxy containers through the host Docker daemon,
 # so it needs the docker CLI plus the vegeta/fortio load generators. Mount
@@ -78,10 +78,10 @@ RUN set -eux; \
     case "$(uname -m)" in \
       x86_64) GOARCH=amd64; \
         VEGETA_SHA=e8759ce45c14e18374bdccd3ba6068197bc3a9f9b7e484db3837f701b9d12e61; \
-        FORTIO_SHA=92da34238dee258191a9dc6691c8bc75305b308951e934e2c3b4e658db0d77d1;; \
+        FORTIO_SHA=30f126c7107efe90056b8343bf1db1e32e59c8fcd982e0383605e2fdf6de98d7;; \
       aarch64) GOARCH=arm64; \
         VEGETA_SHA=950381173a5575e25e8e086f36fc03bf65d61a2433329b48e41e1cb5e4133bba; \
-        FORTIO_SHA=f66275a56ef41e9a5afb2ea8181eb53ca36b34c6d19a201b58aec17dbe95a853;; \
+        FORTIO_SHA=ee441a3e9070db49e8bab6416f87a1030fe4f2d267ea2dc0eae4c2a7345bb4a1;; \
       *) echo "unsupported architecture: $(uname -m)" >&2; exit 1;; \
     esac; \
     curl -sSfL -o /tmp/vegeta.tar.gz \

@@ -11,6 +11,24 @@ use super::ProxyConfig;
 /// Built-in [`ProxyConfig`] for Envoy via Docker.
 ///
 /// Starts an Envoy container with resource limits matching the comparison benchmark constraints.
+///
+/// ```rust
+/// use praxis_proxy_benchmarks::proxy::{EnvoyConfig, ProxyConfig};
+///
+/// let mut config = EnvoyConfig::default();
+/// let (_, args) = config.start_command();
+/// assert_eq!(
+///     args.last().map(String::as_str),
+///     Some("envoyproxy/envoy:v1.40.2")
+/// );
+///
+/// config.image = Some("registry.example/envoy:custom".to_owned());
+/// let (_, args) = config.start_command();
+/// assert_eq!(
+///     args.last().map(String::as_str),
+///     Some("registry.example/envoy:custom")
+/// );
+/// ```
 #[derive(Debug)]
 pub struct EnvoyConfig {
     /// Listen address on the host (e.g. "127.0.0.1:8080").
@@ -62,10 +80,7 @@ impl ProxyConfig for EnvoyConfig {
                 "--memory=2g".into(),
                 "-v".into(),
                 format!("{}:/etc/envoy/envoy.yaml:ro", config_abs.display()),
-                self.image
-                    .as_deref()
-                    .unwrap_or("envoyproxy/envoy:v1.31-latest")
-                    .to_owned(),
+                self.image.as_deref().unwrap_or("envoyproxy/envoy:v1.40.2").to_owned(),
             ],
         )
     }
@@ -112,8 +127,9 @@ mod tests {
             "must pass the container name"
         );
         assert!(args.contains(&"--cpus=4.0".to_owned()), "must apply the CPU limit");
-        assert!(
-            args.contains(&"envoyproxy/envoy:v1.31-latest".to_owned()),
+        assert_eq!(
+            args.last().map(String::as_str),
+            Some("envoyproxy/envoy:v1.40.2"),
             "must fall back to the default envoy image"
         );
     }

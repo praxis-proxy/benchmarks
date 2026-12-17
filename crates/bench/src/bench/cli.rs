@@ -27,7 +27,7 @@ pub(crate) struct Args {
     pub image: String,
 
     /// Envoy Docker image override.
-    #[arg(long, default_value = "envoyproxy/envoy:v1.31-latest")]
+    #[arg(long, default_value = "envoyproxy/envoy:v1.40.2")]
     pub envoy_image: String,
 
     /// NGINX Docker image override.
