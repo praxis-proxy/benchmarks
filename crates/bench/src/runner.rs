@@ -92,10 +92,6 @@ impl Runner {
     ///
     /// Returns [`BenchmarkError`] if the backend, proxy, or load
     /// generator fails to start, or if result parsing fails.
-    #[expect(
-        clippy::large_stack_frames,
-        reason = "benchmark orchestration allocates tooling structs"
-    )]
     pub async fn run(&self, proxy: &dyn ProxyConfig) -> Result<ScenarioResults, BenchmarkError> {
         info!(scenario = %self.scenario.name, proxy = proxy.name(), "starting benchmark run");
 
@@ -249,10 +245,6 @@ impl Runner {
 // -----------------------------------------------------------------------------
 
 /// Dispatch a workload to the appropriate load tool.
-#[expect(
-    clippy::large_stack_frames,
-    reason = "load tool configs contain large inline buffers"
-)]
 async fn dispatch_workload(
     workload: &Workload,
     url: &str,
