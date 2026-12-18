@@ -22,7 +22,6 @@ thiserror = "2.0.20"
 tracing = "0.1.44"
 tracing-subscriber = { version = "0.3.23", features = ["env-filter", "json"] }
 tokio = { version = "1.53.1", features = ["macros", "rt"] }
-proptest = "1.12.0"
 
 [profile.release]
 lto = true
@@ -116,7 +115,6 @@ cloned_instead_of_copied = "deny"
 explicit_into_iter_loop = "deny"
 explicit_iter_loop = "deny"
 flat_map_option = "deny"
-from_iter_instead_of_collect = "deny"
 manual_assert = "deny"
 manual_instant_elapsed = "deny"
 manual_let_else = "deny"

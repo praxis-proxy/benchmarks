@@ -42,7 +42,6 @@ jobs:
     permissions:
       contents: read
     env:
-      # 0.10.1 uses Path::is_empty, which is unstable on Rust 1.96.
       CARGO_MACHETE_VERSION: "0.9.2"
       NIGHTLY: nightly-2026-03-28
     steps:

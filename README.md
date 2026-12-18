@@ -37,6 +37,10 @@ praxis-bench compare A B     # compare two reports for regressions
 A full run needs a Docker (or Podman) daemon and the `vegeta` and `fortio`
 load generators on PATH; both are bundled in the container image.
 
+When comparing Praxis builds, use the same runner image digest, host, and
+workload options for every run. Select each proxy build with `--image` and save
+its report separately for `praxis-bench compare`.
+
 ## What Is Enforced
 
 This repository follows the praxis-proxy

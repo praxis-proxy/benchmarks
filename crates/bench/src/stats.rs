@@ -212,10 +212,8 @@ fn parse_byte_value(input: &str) -> Option<u64> {
         (n, 1_048_576_u64)
     } else if let Some(n) = input.strip_suffix("KiB") {
         (n, 1_024_u64)
-    } else if let Some(n) = input.strip_suffix('B') {
-        (n, 1_u64)
     } else {
-        return None;
+        (input.strip_suffix('B')?, 1_u64)
     };
 
     let value: f64 = num_str.trim().parse().ok()?;
