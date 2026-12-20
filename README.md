@@ -54,8 +54,8 @@ machine-enforced quality standards used across the organization.
   coverage floor; mutation testing; property-based testing conventions
 - **Supply chain**: `cargo audit` + `cargo deny` with pinned registries and a
   license allowlist
-- **Reviewability**: PRs capped at 750 added production lines, with required
-  descriptions, conventional commits, DCO sign-off, and signed commits
+- **Reviewability**: PRs capped at 750 added production lines, with
+  conventional commits, DCO sign-off, and signed commits
 - **Everything else**: markdown, TOML, shell, spelling, and workflow files are
   linted too
 

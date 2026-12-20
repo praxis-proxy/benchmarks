@@ -59,7 +59,7 @@ jobs:
             state="$(gh api "/orgs/${ORG}/teams/${slug}/memberships/${PR_AUTHOR}" \
               --jq '.state' 2>/dev/null || true)"
             if [ "$state" = "active" ]; then
-              echo "::notice::${PR_AUTHOR} is on '${slug}'; bypassing size and description checks"
+              echo "::notice::${PR_AUTHOR} is on '${slug}'; bypassing the PR size check"
               bypass=true
               break
             fi
@@ -358,78 +358,6 @@ jobs:
           **PR too large**: ${added} non-test lines added (limit: ${MAX_ADDITIONS}, excludes Cargo files, docs, examples, benchmarks, and all tests including inline #[cfg(test)] code). Please split into smaller PRs. Add \`skip/pr-conventions\` label to override."
             fi
             echo "::error::PR has ${added} non-test lines added (limit: ${MAX_ADDITIONS})"
-            exit 1
-          fi
-
-  # ----------------------------------------------------------------------------
-  # PR Description Check
-  # ----------------------------------------------------------------------------
-
-  pr-description-check:
-    if: ${{ !github.event.pull_request.draft }}
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    permissions:
-      pull-requests: write
-    steps:
-      - name: Generate token
-        id: app-token
-        if: github.event.pull_request.head.repo.full_name == github.repository
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
-        with:
-          app-id: ${{ secrets.PRAXIS_BOT_APP_ID }}
-          private-key: ${{ secrets.PRAXIS_BOT_APP_PRIVATE_KEY }}
-          permission-members: read
-
-      - name: Check maintainer bypass
-        id: maintainer-bypass
-        if: github.event.pull_request.head.repo.full_name == github.repository
-        env:
-          GH_TOKEN: ${{ steps.app-token.outputs.token }}
-          ORG: ${{ github.repository_owner }}
-          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
-          BYPASS_TEAMS: "project-leadership,core-maintainers"
-        run: |
-          set -euo pipefail
-          bypass=false
-          IFS=',' read -ra teams <<< "$BYPASS_TEAMS"
-          for team in "${teams[@]}"; do
-            slug="$(echo "$team" | xargs)"
-            [ -z "$slug" ] && continue
-            state="$(gh api "/orgs/${ORG}/teams/${slug}/memberships/${PR_AUTHOR}" \
-              --jq '.state' 2>/dev/null || true)"
-            if [ "$state" = "active" ]; then
-              echo "::notice::${PR_AUTHOR} is on '${slug}'; bypassing size and description checks"
-              bypass=true
-              break
-            fi
-          done
-          echo "bypass=${bypass}" >> "$GITHUB_OUTPUT"
-
-      - name: Check for description
-        if: steps.maintainer-bypass.outputs.bypass != 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-          PR_BODY: ${{ github.event.pull_request.body }}
-        run: |
-          labels=$(gh pr view "$PR_NUMBER" --repo "${{ github.repository }}" --json labels -q '.labels[].name')
-          if echo "$labels" | grep -q '^skip/pr-conventions$'; then
-            echo "skip/pr-conventions label present — skipping description check"
-            exit 0
-          fi
-
-          word_count=$(echo "$PR_BODY" | wc -w)
-          if [ "$word_count" -lt 2 ]; then
-            marker="<!-- conventions:pr-description-check -->"
-            already=$(gh api "repos/${{ github.repository }}/issues/${PR_NUMBER}/comments" \
-              --jq "[.[] | select(.body | contains(\"${marker}\"))] | length")
-            if [ "$already" -eq 0 ]; then
-              gh pr comment "$PR_NUMBER" --repo "${{ github.repository }}" \
-                --body "${marker}
-          Please add a description to this PR explaining what it does and why. See our [coding conventions](docs/conventions.md)."
-            fi
-            echo "::error::PR has no description"
             exit 1
           fi
 
